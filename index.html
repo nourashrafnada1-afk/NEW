@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SchoolSurvey — Academic Feedback Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=Lora:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #f7f4ef;
+  --navy:     #111827;
+  --teal:     #0d9488;
+  --teal-l:   #14b8a6;
+  --teal-p:   #e6faf9;
+  --amber:    #d97706;
+  --amber-l:  #fbbf24;
+  --white:    #ffffff;
+  --gray:     #6b7280;
+  --border:   #e5e0d8;
+  --shadow:   0 4px 24px rgba(0,0,0,0.08);
+  --font-head:'Lora', serif;
+  --font-body:'Sora', sans-serif;
+  --radius:   18px;
+  --radius-sm:12px;
+  --transition:0.22s cubic-bezier(.4,0,.2,1);
+}
+body.dark {
+  --bg:     #0b0e1a;
+  --navy:   #e8ecf8;
+  --white:  #1c2240;
+  --gray:   #9aa5cc;
+  --border: #2a3460;
+  --teal-p: rgba(13,148,136,0.1);
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body {
+  font-family:var(--font-body);
+  background:var(--bg); color:var(--navy);
+  min-height:100vh; overflow-x:hidden;
+  transition:background var(--transition), color var(--transition);
+}
+body::before {
+  content:''; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background:
+    radial-gradient(ellipse 700px 500px at 15% 20%, rgba(13,148,136,0.07) 0%, transparent 70%),
+    radial-gradient(ellipse 600px 400px at 85% 80%, rgba(217,119,6,0.05) 0%, transparent 70%);
+}
+
+/* ── NAVBAR ── */
+nav {
+  position:fixed; top:0; left:0; right:0; z-index:100;
+  background:rgba(247,244,239,0.92); backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);
+  padding:0 40px; height:64px;
+  display:flex; align-items:center; justify-content:space-between;
+  transition:background var(--transition);
+}
+body.dark nav { background:rgba(11,14,26,0.92); }
+.nav-logo { font-family:var(--font-head); font-size:18px; font-weight:700; color:var(--navy); text-decoration:none; }
+.nav-logo span { color:var(--teal); }
+.nav-links { display:flex; align-items:center; gap:4px; }
+.nav-link {
+  padding:7px 15px; border-radius:10px; font-size:13px; font-weight:600;
+  color:var(--gray); text-decoration:none; transition:all var(--transition);
+}
+.nav-link:hover, .nav-link.active { color:var(--navy); background:rgba(0,0,0,0.05); }
+body.dark .nav-link:hover, body.dark .nav-link.active { background:rgba(255,255,255,0.08); color:var(--navy); }
+.nav-actions { display:flex; align-items:center; gap:10px; }
+.theme-btn {
+  width:38px; height:38px; border-radius:50%; border:1px solid var(--border);
+  background:var(--white); display:flex; align-items:center; justify-content:center;
+  font-size:15px; cursor:pointer; transition:all var(--transition);
+}
+.theme-btn:hover { border-color:var(--teal); }
+.cta-nav {
+  padding:9px 20px; background:var(--teal); border-radius:10px;
+  color:#fff; font-size:13px; font-weight:700; text-decoration:none;
+  transition:all var(--transition);
+}
+.cta-nav:hover { background:var(--teal-l); box-shadow:0 4px 18px rgba(13,148,136,0.3); }
+
+/* ── HERO ── */
+.hero {
+  min-height:100vh; padding:100px 40px 80px;
+  display:flex; align-items:center; position:relative; z-index:1;
+  max-width:1160px; margin:0 auto;
+}
+.hero-content { max-width:620px; }
+
+.eyebrow {
+  display:inline-flex; align-items:center; gap:8px;
+  background:var(--teal-p); border:1px solid rgba(13,148,136,0.2);
+  color:var(--teal); font-size:11px; font-weight:700; letter-spacing:0.1em;
+  text-transform:uppercase; padding:6px 16px; border-radius:100px; margin-bottom:24px;
+}
+.hero h1 {
+  font-family:var(--font-head); font-size:clamp(2.4rem,5vw,4rem);
+  font-weight:700; line-height:1.15; margin-bottom:20px; color:var(--navy);
+}
+.hero h1 em { font-style:italic; color:var(--teal); }
+.hero p { font-size:1.05rem; color:var(--gray); line-height:1.8; max-width:500px; margin-bottom:40px; }
+.hero-btns { display:flex; gap:14px; flex-wrap:wrap; margin-bottom:56px; }
+
+.btn-primary {
+  padding:14px 32px; background:var(--teal); border-radius:var(--radius-sm);
+  color:#fff; font-family:var(--font-body); font-size:15px; font-weight:700;
+  text-decoration:none; transition:all var(--transition);
+  display:inline-flex; align-items:center; gap:8px;
+  box-shadow:0 4px 20px rgba(13,148,136,0.25);
+}
+.btn-primary:hover { background:var(--teal-l); transform:translateY(-2px); box-shadow:0 8px 32px rgba(13,148,136,0.35); }
+.btn-outline {
+  padding:14px 28px; background:transparent; border:2px solid var(--border);
+  border-radius:var(--radius-sm); color:var(--navy); font-family:var(--font-body);
+  font-size:15px; font-weight:600; text-decoration:none;
+  transition:all var(--transition); display:inline-flex; align-items:center; gap:8px;
+}
+.btn-outline:hover { border-color:var(--teal); color:var(--teal); }
+
+.hero-stats { display:flex; gap:36px; flex-wrap:wrap; }
+.stat-item{ }
+.stat-num { font-family:var(--font-head); font-size:2.2rem; font-weight:700; color:var(--teal); line-height:1; }
+.stat-label { font-size:12px; color:var(--gray); margin-top:4px; text-transform:uppercase; letter-spacing:0.06em; }
+
+/* Decorative right panel */
+.hero-visual {
+  position:absolute; right:40px; top:50%; transform:translateY(-50%);
+  display:flex; flex-direction:column; gap:16px;
+  pointer-events:none; opacity:0.7;
+}
+.vis-card {
+  background:var(--white); border:1px solid var(--border);
+  border-radius:var(--radius); padding:20px 22px; width:260px;
+  box-shadow:var(--shadow);
+  animation:float 5s ease-in-out infinite;
+}
+.vis-card:nth-child(2) { animation-delay:1.5s; margin-left:32px; }
+.vis-card:nth-child(3) { animation-delay:3s; }
+
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+
+.vis-label { font-size:11px; font-weight:700; color:var(--gray); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:12px; }
+.vis-bar-row { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+.vis-bar-label { font-size:12px; color:var(--navy); width:80px; flex-shrink:0; }
+.vis-bar-wrap { flex:1; height:6px; background:var(--border); border-radius:100px; overflow:hidden; }
+.vis-bar-fill { height:100%; border-radius:100px; background:linear-gradient(90deg,var(--teal),var(--teal-l)); }
+.vis-bar-pct { font-size:11px; font-weight:700; color:var(--teal); width:32px; text-align:right; }
+.vis-score { display:flex; justify-content:space-between; align-items:center; }
+.vs-num { font-family:var(--font-head); font-size:2.5rem; font-weight:700; color:var(--teal); }
+.vs-stars { color:var(--amber-l); font-size:18px; }
+.vs-label { font-size:11px; color:var(--gray); margin-top:2px; }
+
+/* ── FEATURES SECTION ── */
+.section { padding:80px 40px; max-width:1160px; margin:0 auto; position:relative; z-index:1; }
+.section-header { text-align:center; margin-bottom:56px; }
+.sec-eyebrow {
+  font-size:11px; font-weight:700; color:var(--teal); text-transform:uppercase;
+  letter-spacing:0.1em; margin-bottom:14px;
+}
+.sec-title { font-family:var(--font-head); font-size:clamp(1.8rem,3.5vw,2.8rem); font-weight:700; color:var(--navy); }
+.sec-sub { color:var(--gray); margin-top:10px; font-size:1rem; line-height:1.7; }
+
+.features-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:22px; }
+.feat-card {
+  background:var(--white); border:1px solid var(--border);
+  border-radius:var(--radius); padding:32px;
+  transition:all var(--transition);
+}
+.feat-card:hover { transform:translateY(-5px); box-shadow:0 12px 40px rgba(0,0,0,0.1); border-color:var(--teal); }
+.feat-icon {
+  width:52px; height:52px; border-radius:14px; margin-bottom:20px;
+  display:flex; align-items:center; justify-content:center; font-size:24px;
+}
+.feat-card h3 { font-family:var(--font-head); font-size:1.05rem; font-weight:700; color:var(--navy); margin-bottom:10px; }
+.feat-card p { font-size:13px; color:var(--gray); line-height:1.7; }
+
+/* ── HOW IT WORKS ── */
+.steps-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:24px; }
+.step-card {
+  text-align:center; padding:32px 20px;
+  background:var(--white); border:1px solid var(--border);
+  border-radius:var(--radius);
+}
+.step-num {
+  width:50px; height:50px; border-radius:50%; margin:0 auto 20px;
+  background:linear-gradient(135deg,var(--teal),var(--teal-l));
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--font-head); font-size:1.3rem; font-weight:700; color:#fff;
+}
+.step-card h3 { font-family:var(--font-head); font-size:1rem; font-weight:700; color:var(--navy); margin-bottom:8px; }
+.step-card p { font-size:13px; color:var(--gray); line-height:1.6; }
+
+/* ── CTA BANNER ── */
+.cta-banner {
+  margin:0 40px 80px; padding:56px 48px;
+  background:linear-gradient(135deg, var(--teal), var(--teal-l));
+  border-radius:24px; text-align:center;
+  position:relative; overflow:hidden; z-index:1;
+}
+.cta-banner::before {
+  content:''; position:absolute; inset:0;
+  background:radial-gradient(ellipse 60% 80% at 80% 50%, rgba(255,255,255,0.1), transparent);
+}
+.cta-banner h2 { font-family:var(--font-head); font-size:clamp(1.6rem,3vw,2.4rem); font-weight:700; color:#fff; margin-bottom:12px; }
+.cta-banner p { color:rgba(255,255,255,0.82); font-size:1rem; margin-bottom:32px; }
+.cta-btns { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
+.cta-white {
+  padding:13px 30px; background:#fff; border-radius:var(--radius-sm);
+  color:var(--teal); font-family:var(--font-body); font-size:14px; font-weight:700;
+  text-decoration:none; transition:all var(--transition);
+}
+.cta-white:hover { transform:translateY(-2px); box-shadow:0 6px 24px rgba(0,0,0,0.15); }
+.cta-ghost {
+  padding:13px 30px; background:transparent;
+  border:2px solid rgba(255,255,255,0.5);
+  border-radius:var(--radius-sm); color:#fff;
+  font-family:var(--font-body); font-size:14px; font-weight:700;
+  text-decoration:none; transition:all var(--transition);
+}
+.cta-ghost:hover { background:rgba(255,255,255,0.15); border-color:#fff; }
+
+/* ── FOOTER ── */
+footer {
+  background:var(--white); border-top:1px solid var(--border);
+  padding:28px 40px; text-align:center;
+  color:var(--gray); font-size:13px; position:relative; z-index:1;
+}
+footer a { color:var(--gray); text-decoration:none; }
+footer a:hover { color:var(--teal); }
+.footer-links { display:flex; gap:20px; justify-content:center; margin-top:10px; }
+
+/* Stats ticker */
+.live-bar {
+  background:var(--teal); padding:10px 40px;
+  display:flex; align-items:center; justify-content:center; gap:32px;
+  position:relative; z-index:1; flex-wrap:wrap;
+}
+.lb-item { display:flex; align-items:center; gap:8px; color:#fff; font-size:13px; font-weight:600; }
+.lb-dot { width:6px; height:6px; background:rgba(255,255,255,0.6); border-radius:50%; }
+
+@media(max-width:900px) {
+  .hero-visual { display:none; }
+  nav { padding:0 20px; }
+  .hero { padding:100px 20px 60px; }
+  .section { padding:60px 20px; }
+  .cta-banner { margin:0 20px 60px; padding:40px 24px; }
+  footer { padding:24px 20px; }
+}
+@media(max-width:600px) {
+  .nav-links { display:none; }
+  .features-grid { grid-template-columns:1fr; }
+  .steps-grid { grid-template-columns:1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <a href="index.html" class="nav-logo">School<span>Survey</span></a>
+  <div class="nav-links">
+    <a href="index.html"     class="nav-link active">Home</a>
+    <a href="survey.html"    class="nav-link">Take Survey</a>
+    <a href="dashboard.html" class="nav-link">Dashboard</a>
+    <a href="about.html"     class="nav-link">About</a>
+  </div>
+  <div class="nav-actions">
+    <button class="theme-btn" id="themeBtn" onclick="toggleTheme()" title="Toggle theme">🌙</button>
+    <a href="survey.html" class="cta-nav">Start Survey →</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="eyebrow">📋 2024–2025 Academic Year</div>
+    <h1>Understand Your<br><em>School Better</em></h1>
+    <p>A real-time feedback platform for students, teachers, and parents. Collect meaningful insights and use data to improve every aspect of the school experience.</p>
+
+    <div class="hero-btns">
+      <a href="survey.html"    class="btn-primary">📝 Take the Survey</a>
+      <a href="dashboard.html" class="btn-outline">📊 Admin Dashboard</a>
+    </div>
+
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-num" id="heroTotal">0</div>
+        <div class="stat-label">Responses</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num" id="heroAvg">—</div>
+        <div class="stat-label">Avg. Rating</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">4</div>
+        <div class="stat-label">Question Sections</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Decorative floating cards -->
+  <div class="hero-visual" aria-hidden="true">
+    <div class="vis-card">
+      <div class="vis-label">Facility Ratings</div>
+      <div class="vis-bar-row">
+        <span class="vis-bar-label">Classrooms</span>
+        <div class="vis-bar-wrap"><div class="vis-bar-fill" style="width:82%"></div></div>
+        <span class="vis-bar-pct">82%</span>
+      </div>
+      <div class="vis-bar-row">
+        <span class="vis-bar-label">Library</span>
+        <div class="vis-bar-wrap"><div class="vis-bar-fill" style="width:65%"></div></div>
+        <span class="vis-bar-pct">65%</span>
+      </div>
+      <div class="vis-bar-row">
+        <span class="vis-bar-label">Tech Lab</span>
+        <div class="vis-bar-wrap"><div class="vis-bar-fill" style="width:54%"></div></div>
+        <span class="vis-bar-pct">54%</span>
+      </div>
+    </div>
+    <div class="vis-card">
+      <div class="vis-label">Teaching Score</div>
+      <div class="vis-score">
+        <div>
+          <div class="vs-num" id="heroVisScore">4.2</div>
+          <div class="vs-stars">★★★★☆</div>
+          <div class="vs-label">out of 5.0</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:2rem">🎓</div>
+          <div style="font-size:11px;color:var(--gray);margin-top:4px">Quality Score</div>
+        </div>
+      </div>
+    </div>
+    <div class="vis-card">
+      <div class="vis-label">Role Breakdown</div>
+      <div class="vis-bar-row">
+        <span class="vis-bar-label">🎒 Students</span>
+        <div class="vis-bar-wrap"><div class="vis-bar-fill" style="width:71%"></div></div>
+        <span class="vis-bar-pct">71%</span>
+      </div>
+      <div class="vis-bar-row">
+        <span class="vis-bar-label">🎓 Teachers</span>
+        <div class="vis-bar-wrap"><div class="vis-bar-fill" style="width:19%"></div></div>
+        <span class="vis-bar-pct">19%</span>
+      </div>
+      <div class="vis-bar-row">
+        <span class="vis-bar-label">👨‍👩‍👧 Parents</span>
+        <div class="vis-bar-wrap"><div class="vis-bar-fill" style="width:10%"></div></div>
+        <span class="vis-bar-pct">10%</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LIVE BAR -->
+<div class="live-bar">
+  <div class="lb-item"><div class="lb-dot"></div><span id="lbResponses">Loading data...</span></div>
+  <div class="lb-item"><div class="lb-dot"></div><span>Secret code: ADMIN2026</span></div>
+  <div class="lb-item"><div class="lb-dot"></div><span>Admin: admin / admin123</span></div>
+</div>
+
+<!-- FEATURES -->
+<section class="section">
+  <div class="section-header">
+    <div class="sec-eyebrow">What we offer</div>
+    <div class="sec-title">Everything You Need</div>
+    <div class="sec-sub">A complete feedback solution built specifically for academic environments</div>
+  </div>
+  <div class="features-grid">
+    <div class="feat-card">
+      <div class="feat-icon" style="background:rgba(13,148,136,0.1)">📝</div>
+      <h3>Smart Survey Form</h3>
+      <p>Step-by-step multi-section survey covering facilities, teaching quality, and open feedback — with validation and progress tracking.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon" style="background:rgba(217,119,6,0.1)">📊</div>
+      <h3>Real-Time Analytics</h3>
+      <p>Instant charts and breakdowns as responses come in. Rating distributions, multi-choice tallies, and priority rankings.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon" style="background:rgba(139,92,246,0.1)">🔐</div>
+      <h3>Secure Admin Access</h3>
+      <p>Three-factor admin login with username, password, and secret access code. Session persistence across page reloads.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon" style="background:rgba(59,130,246,0.1)">💾</div>
+      <h3>Local Storage</h3>
+      <p>All data stored locally in your browser. No external database or server required — fully self-contained and private.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon" style="background:rgba(34,197,94,0.1)">📥</div>
+      <h3>Export to CSV</h3>
+      <p>Download a full spreadsheet of all responses with one click — ready for Excel, Google Sheets, or SPSS analysis.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon" style="background:rgba(239,68,68,0.1)">🎨</div>
+      <h3>Beautiful Design</h3>
+      <p>Professional UI with dark mode, smooth animations, responsive layout, and a cohesive design language throughout.</p>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section" style="padding-top:0">
+  <div class="section-header">
+    <div class="sec-eyebrow">How it works</div>
+    <div class="sec-title">Simple Three-Step Process</div>
+  </div>
+  <div class="steps-grid">
+    <div class="step-card">
+      <div class="step-num">1</div>
+      <h3>Select Your Role</h3>
+      <p>Choose whether you're a student, teacher, or parent — the survey is designed for all three.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">2</div>
+      <h3>Fill Out Survey</h3>
+      <p>Rate facilities, teaching quality, and share open feedback across four easy steps.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">3</div>
+      <h3>Submit &amp; View Results</h3>
+      <p>Your response is saved. Admins can view real-time analytics on the secure dashboard.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">4</div>
+      <h3>Act on Insights</h3>
+      <p>Export data, track trends, and use the findings to improve your school environment.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BANNER -->
+<div class="cta-banner">
+  <h2>Ready to Collect Feedback?</h2>
+  <p>Takes just 3 minutes. Help your school leadership make better decisions.</p>
+  <div class="cta-btns">
+    <a href="survey.html"    class="cta-white">📝 Start Survey Now</a>
+    <a href="dashboard.html" class="cta-ghost">🔐 Admin Dashboard</a>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div>© 2025 SchoolSurvey Analysis System &nbsp;·&nbsp; Built with HTML, CSS &amp; JavaScript &nbsp;·&nbsp; Data stored in Local Storage</div>
+  <div class="footer-links">
+    <a href="index.html">Home</a>
+    <a href="survey.html">Survey</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="about.html">About</a>
+  </div>
+</footer>
+
+<script>
+/* Load live stats from storage */
+function loadStats() {
+  try {
+    const d = JSON.parse(localStorage.getItem('schoolSurveyData')) || { responses: [] };
+    const n = d.responses.length;
+    document.getElementById('heroTotal').textContent = n;
+
+    let sum = 0, count = 0;
+    d.responses.forEach(r => {
+      if (r.answers?.q_fac_cond)      { sum += r.answers.q_fac_cond;      count++; }
+      if (r.answers?.q_teach_quality) { sum += r.answers.q_teach_quality; count++; }
+    });
+    const avg = count ? (sum/count).toFixed(1) : '—';
+    document.getElementById('heroAvg').textContent     = avg;
+    if (document.getElementById('heroVisScore'))
+      document.getElementById('heroVisScore').textContent = avg !== '—' ? avg : '4.2';
+
+    document.getElementById('lbResponses').textContent =
+      `${n} response${n!==1?'s':''} collected ${n>0?'— latest: '+fmtAgo(d.responses[d.responses.length-1]?.timestamp):''}`;
+  } catch(e) {
+    document.getElementById('lbResponses').textContent = '0 responses collected';
+  }
+}
+
+function fmtAgo(iso) {
+  if (!iso) return 'just now';
+  const diff = Date.now() - new Date(iso).getTime();
+  if (diff < 60000) return 'just now';
+  if (diff < 3600000) return Math.floor(diff/60000) + ' min ago';
+  if (diff < 86400000) return Math.floor(diff/3600000) + ' hr ago';
+  return Math.floor(diff/86400000) + ' days ago';
+}
+
+/* Theme */
+function toggleTheme() {
+  const isDark = document.body.classList.toggle('dark');
+  document.getElementById('themeBtn').textContent = isDark ? '☀️' : '🌙';
+  localStorage.setItem('siteTheme', isDark ? 'dark' : 'light');
+}
+(function() {
+  const saved = localStorage.getItem('siteTheme');
+  if (saved === 'dark') {
+    document.body.classList.add('dark');
+    const btn = document.getElementById('themeBtn');
+    if (btn) btn.textContent = '☀️';
+  }
+})();
+
+loadStats();
+</script>
+</body>
+</html>
